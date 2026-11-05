@@ -1,0 +1,21 @@
+# /etc/systemd/system/vertical-live.service  (template; adjust paths and user)
+[Unit]
+Description=Vertical Live
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=vlive
+WorkingDirectory=/opt/vertical-live
+EnvironmentFile=/etc/vertical-live.env
+ExecStart=/opt/vertical-live/venv/bin/python -m vertical_live serve --host 127.0.0.1 --port 8080
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+KillMode=control-group
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

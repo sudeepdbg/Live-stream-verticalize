@@ -1,0 +1,4 @@
+# Optional: better ball / face detection. Heavy downloads (PyTorch).
+-r requirements.txt
+ultralytics>=8.1
+mediapipe>=0.10

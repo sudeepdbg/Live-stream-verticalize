@@ -1,0 +1,54 @@
+# Template, not applied or tested here. One replica: sessions live in this pod's data volume.
+# To run more streams, add capacity (CPU) or deploy more independent instances behind separate hostnames.
+apiVersion: v1
+kind: Secret
+metadata: { name: vertical-live }
+type: Opaque
+stringData:
+  VL_API_KEYS: "change-me"
+  VL_CF_ACCOUNT_ID: ""
+  VL_CF_API_TOKEN: ""
+  VL_CF_CUSTOMER_CODE: ""
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: vertical-live-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 20Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: vertical-live }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: vertical-live } }
+  template:
+    metadata: { labels: { app: vertical-live } }
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext: { runAsUser: 10001, fsGroup: 10001 }
+      containers:
+        - name: app
+          image: registry.example.com/vertical-live:2.0.0
+          ports: [{ containerPort: 8080 }]
+          envFrom: [{ secretRef: { name: vertical-live } }]
+          env:
+            - { name: VL_MAX_SESSIONS, value: "2" }
+          resources:
+            requests: { cpu: "3", memory: 2Gi }
+            limits: { memory: 4Gi }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 20, failureThreshold: 3 }
+          volumeMounts: [{ name: data, mountPath: /data }]
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: vertical-live-data }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: vertical-live }
+spec:
+  selector: { app: vertical-live }
+  ports: [{ port: 80, targetPort: 8080 }]

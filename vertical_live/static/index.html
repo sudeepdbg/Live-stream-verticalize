@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertical Live</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Vertical Live</div>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab is-active" data-view="streams">Streams</button>
+    <button class="tab" data-view="library">Library</button>
+  </nav>
+  <div class="top-right">
+    <span id="server-note" class="muted"></span>
+    <button id="key-btn" class="ghost" hidden>API key</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="rail" aria-label="Channels">
+    <button id="new-btn" class="primary wide">New stream</button>
+    <ul id="channel-list" class="channels"></ul>
+    <p id="channel-empty" class="muted pad" hidden>No streams yet. Start one to see it here.</p>
+  </aside>
+  <section id="stage" class="stage"></section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="/static/vendor/hls.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

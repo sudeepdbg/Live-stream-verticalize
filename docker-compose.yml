@@ -1,0 +1,19 @@
+services:
+  vertical-live:
+    build: .
+    env_file: .env
+    environment:               # these win over .env: the container must listen on all interfaces and write to the volume
+      VL_HOST: "0.0.0.0"
+      VL_PORT: "8080"
+      VL_DATA_DIR: /data
+    ports:
+      - "8080:8080"
+    volumes:
+      - vl-data:/data
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # For NVENC: use an ffmpeg-with-nvidia base image, set VL_ENCODER=h264_nvenc and add:
+    # deploy: { resources: { reservations: { devices: [ { driver: nvidia, count: 1, capabilities: [gpu, video] } ] } } }
+volumes:
+  vl-data:

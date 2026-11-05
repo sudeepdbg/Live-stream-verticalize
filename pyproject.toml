@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vertical-live"
+version = "2.0.0"
+description = "AI reframing of 16:9 video into 9:16 live streams (sports, news, VOD). Runs locally or on any cloud."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+  "pydantic>=2.5",
+  "numpy>=1.24",
+  "opencv-python-headless>=4.8,<5",
+  "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+ml = ["ultralytics>=8.1", "mediapipe>=0.10"]
+dev = ["pytest>=8", "httpx>=0.26"]
+
+[project.urls]
+Repository = "https://github.com/sudeepdbg/Live-stream-verticalize"
+
+[project.scripts]
+vertical-live = "vertical_live.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vertical_live*"]
+
+[tool.setuptools.package-data]
+vertical_live = ["static/*", "static/vendor/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

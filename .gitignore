@@ -1,0 +1,74 @@
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.whl
+
+# --- Virtual environments --------------------------------------------------
+venv/
+.venv/
+env/
+ENV/
+
+# --- Tests / coverage ------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+.cache/
+
+# --- Project runtime data (NEVER commit) ----------------------------------
+# Contains uploads, HLS segments, logs and saved sessions (may include RTMP keys).
+data/
+*.log
+*.log.*
+*.pid
+
+# --- Local environment files (NEVER commit) --------------------------------
+# Contains real API keys / Cloudflare tokens.
+.env
+.env.local
+.env.*.local
+
+# --- Editor / IDE ----------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- OS ---------------------------------------------------------------------
+.DS_Store
+*.DS_Store
+._*
+
+# --- Docker ----------------------------------------------------------------
+# Don't commit local compose overrides.
+docker-compose.override.yml
+
+# --- Jupyter ---------------------------------------------------------------
+.ipynb_checkpoints/
