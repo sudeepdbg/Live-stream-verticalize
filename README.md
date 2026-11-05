@@ -5,8 +5,7 @@ It follows the action (ball and motion), keeps scoreboards and lower-thirds, can
 faces layout for panel shows, and pushes the result to a local HLS preview, Cloudflare Stream or
 any RTMP/RTMPS server.
 
-It is a normal Python service (FastAPI + a plain web console). It does not depend on Streamlit
-and runs the same on a laptop, a VM, Docker or Kubernetes.
+It is a normal Python service (FastAPI + a plain web console). 
 
 ## Requirements
 
