@@ -28,6 +28,11 @@ python -m vertical_live doctor                       # checks ffmpeg, codecs, Op
 python -m vertical_live serve                        # http://127.0.0.1:8080
 ```
 
+The default install uses classical computer vision and CPU encoding. To enable
+the optional YOLO/MediaPipe detectors, install `requirements-ml.txt` as well;
+model weights are not downloaded automatically and must be configured with
+`VL_YOLO_MODEL`.
+
 Open the console, choose **Test pattern** and **Local preview**, then **Go live**. You should see a
 vertical stream within a few seconds. Then try a real source: upload a file, or paste an
 `srt://`, `rtmp://`, `rtsp://` or HTTP(S) HLS URL.
@@ -75,6 +80,8 @@ All settings are environment variables. See `.env.example`.
 |---|---|
 | `VL_HOST`, `VL_PORT` | Bind address (default `127.0.0.1:8080`) |
 | `VL_API_KEYS` | Comma-separated keys. Required for any non-loopback bind |
+| `VL_INSECURE_NO_AUTH` | Explicitly allow an unauthenticated non-loopback bind; avoid this outside isolated testing |
+| `VL_CORS_ORIGINS` | Optional comma-separated browser origins allowed by CORS |
 | `VL_DATA_DIR` | Uploads, HLS output, logs, saved sessions (default `./data`) |
 | `VL_MAX_SESSIONS` | Concurrent workers (default: CPU cores / 2) |
 | `VL_MAX_UPLOAD_MB`, `VL_MEDIA_TTL_HOURS` | Upload cap and automatic cleanup age |
@@ -84,6 +91,7 @@ All settings are environment variables. See `.env.example`.
 | `VL_CF_ACCOUNT_ID`, `VL_CF_API_TOKEN`, `VL_CF_CUSTOMER_CODE` | Cloudflare Stream (use a Stream-only token) |
 | `VL_CF_LOW_LATENCY` | Prefer LL-HLS on Cloudflare |
 | `VL_ENCODER`, `VL_X264_PRESET` | `libx264` (default), `h264_nvenc`, `h264_videotoolbox`; x264 preset |
+| `VL_FFMPEG`, `VL_FFPROBE` | Executable names or paths for FFmpeg and ffprobe |
 | `VL_RENDER_MAX_HEIGHT` | Max height of frames decoded into Python (default 1080) |
 | `VL_YOLO_MODEL`, `VL_YOLO_DEVICE` | Optional YOLO weights path and device. Weights are never downloaded automatically |
 | `VL_ALERT_WEBHOOK` | URL that receives alert JSON (POST) |
@@ -94,6 +102,7 @@ All settings are environment variables. See `.env.example`.
 ## HTTP API
 
 Interactive docs at `/api/docs`. Send `Authorization: Bearer <key>` (or `X-API-Key`).
+When no keys are configured on a loopback bind, API authentication is disabled.
 
 ```bash
 curl -X POST localhost:8080/api/sessions -H 'Authorization: Bearer KEY' -H 'content-type: application/json' -d '{
@@ -108,11 +117,12 @@ curl -X POST localhost:8080/api/sessions -H 'Authorization: Bearer KEY' -H 'cont
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /api/config` | Runtime capabilities and configured limits |
 | `POST /api/uploads?filename=x.mp4` (raw body) | Upload a video |
 | `POST /api/probe` | Check that a source is reachable |
 | `POST /api/sessions`, `GET /api/sessions[/id]` | Start / inspect streams |
 | `POST /api/sessions/{id}/stop`, `/start`, `DELETE /api/sessions/{id}` | Control streams |
-| `POST /api/renders`, `GET /api/renders/{id}` | Render a vertical master |
+| `POST /api/renders`, `GET /api/renders[/id]` | Render and inspect a vertical master |
 | `GET /api/media`, `/api/media/{id}/download` | Library |
 | `GET /metrics`, `/healthz`, `/readyz` | Prometheus metrics, liveness, readiness |
 
@@ -171,6 +181,10 @@ source ──► ingest ffmpeg ──► video (raw frames) ──► reframe (a
 pip install -r requirements-dev.txt
 pytest                       # needs ffmpeg; integration tests start real streams (~2 minutes)
 ```
+
+The suite also exercises source validation, media processing, API behavior,
+and Cloudflare integration behavior using mocked network calls where
+appropriate.
 
 ## Migrating from the Streamlit version
 
